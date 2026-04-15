@@ -1,0 +1,160 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Doctor Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Main Content -->
+    <div class="flex-grow-1 d-flex flex-column overflow-auto" style="height: 100%;">
+        <!-- Top Bar -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">Dashboard</h2>
+            <div>
+                <span class="badge bg-primary"><i class="fas fa-user-md me-1"></i> {{ doctor.department.name }}</span>
+            </div>
+        </div>
+        <!-- Summary Cards -->
+        <div class="row g-3 mb-4 flex-shrink-0">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary shadow-sm">
+                    <div class="card-body d-flex align-items-center">
+                        <i class="fas fa-calendar-check fa-2x me-3"></i>
+                        <div>
+                            <h5 class="card-title mb-0">Total Appointments</h5>
+                            <h3>{{ appointments|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning shadow-sm">
+                    <div class="card-body d-flex align-items-center">
+                        <i class="fas fa-hourglass-half fa-2x me-3"></i>
+                        <div>
+                            <h5 class="card-title mb-0">Pending</h5>
+                            <h3>{{ pending_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success shadow-sm">
+                    <div class="card-body d-flex align-items-center">
+                        <i class="fas fa-check-circle fa-2x me-3"></i>
+                        <div>
+                            <h5 class="card-title mb-0">Confirmed</h5>
+                            <h3>{{ confirmed_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info shadow-sm">
+                    <div class="card-body d-flex align-items-center">
+                        <i class="fas fa-clipboard-check fa-2x me-3"></i>
+                        <div>
+                            <h5 class="card-title mb-0">Done</h5>
+                            <h3>{{ done_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Chart Placeholder -->
+        <div class="card mb-4 shadow-sm flex-shrink-0">
+            <div class="card-body">
+                <h5 class="card-title">Appointments Overview</h5>
+                <canvas id="appointmentsChart" height="80"></canvas>
+            </div>
+        </div>
+        <!-- Recent Appointments Table -->
+        <div class="card shadow-sm flex-grow-1 overflow-auto">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Recent Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if appointments %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Symptoms</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments|slice:':5' %}
+                            <tr>
+                                <td>{{ appointment.patient.user.get_full_name }}</td>
+                                <td>{{ appointment.appointment_date }}</td>
+                                <td>{{ appointment.appointment_time }}</td>
+                                <td>
+                                    <span class="badge {% if appointment.status == 'C' %}bg-success{% elif appointment.status == 'P' %}bg-warning{% elif appointment.status == 'D' %}bg-info{% else %}bg-danger{% endif %}">
+                                        {{ appointment.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ appointment.symptoms }}</td>
+                                <td>
+                                    {% if appointment.status == 'P' %}
+                                    <form method="post" action="{% url 'hospital:update_appointment_status' appointment.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="status" value="C">
+                                        <button type="submit" class="btn btn-sm btn-success">Confirm</button>
+                                    </form>
+                                    <form method="post" action="{% url 'hospital:update_appointment_status' appointment.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="status" value="X">
+                                        <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                                    </form>
+                                    {% elif appointment.status == 'C' %}
+                                    <form method="post" action="{% url 'hospital:update_appointment_status' appointment.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="status" value="D">
+                                        <button type="submit" class="btn btn-sm btn-info">Mark Done</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center">No appointments scheduled.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Placeholder chart data
+const ctx = document.getElementById('appointmentsChart').getContext('2d');
+const appointmentsChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [{
+            label: 'Appointments',
+            data: [5, 8, 6, 7, 4, 9, 3, 6, 2, 4, 7, 5], // Replace with real data if available
+            backgroundColor: 'rgba(52, 152, 219, 0.7)',
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+{% endblock %} 

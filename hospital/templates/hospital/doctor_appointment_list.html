@@ -1,0 +1,51 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}My Appointments - Doctor | Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">My Appointments</h4>
+        </div>
+        <div class="card-body">
+            {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Symptoms</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                        <tr>
+                            <td>{{ appointment.patient.user.get_full_name }}</td>
+                            <td>{{ appointment.appointment_date }}</td>
+                            <td>{{ appointment.appointment_time }}</td>
+                            <td>
+                                <span class="badge {% if appointment.status == 'C' %}bg-success{% elif appointment.status == 'P' %}bg-warning{% elif appointment.status == 'D' %}bg-info{% else %}bg-danger{% endif %}">
+                                    {{ appointment.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ appointment.symptoms }}</td>
+                            <td>
+                                <a href="{% url 'hospital:doctor_patient_history' appointment.patient.id %}" class="btn btn-sm btn-info">View History</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center">No appointments found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

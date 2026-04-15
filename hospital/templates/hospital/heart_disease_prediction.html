@@ -1,0 +1,302 @@
+{% extends 'hospital/base.html' %}
+{% load static %}
+
+{% block title %}Heart Disease Prediction - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Prediction Form -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-heartbeat me-2"></i>Heart Disease Prediction</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="predictionForm">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="age" class="form-label">Age</label>
+                                <input type="number" class="form-control" id="age" name="age" min="1" max="120" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="sex" class="form-label">Sex</label>
+                                <select class="form-select" id="sex" name="sex" required>
+                                    <option value="0">Female</option>
+                                    <option value="1">Male</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="cp" class="form-label">Chest Pain Type</label>
+                                <select class="form-select" id="cp" name="cp" required>
+                                    <option value="0">Typical Angina</option>
+                                    <option value="1">Atypical Angina</option>
+                                    <option value="2">Non-anginal Pain</option>
+                                    <option value="3">Asymptomatic</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="trestbps" class="form-label">Resting Blood Pressure (mm Hg)</label>
+                                <input type="number" class="form-control" id="trestbps" name="trestbps" min="50" max="200" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="chol" class="form-label">Cholesterol (mg/dL)</label>
+                                <input type="number" class="form-control" id="chol" name="chol" min="100" max="500" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fbs" class="form-label">Fasting Blood Sugar > 120 mg/dL</label>
+                                <select class="form-select" id="fbs" name="fbs" required>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="restecg" class="form-label">Resting ECG Results</label>
+                                <select class="form-select" id="restecg" name="restecg" required>
+                                    <option value="0">Normal</option>
+                                    <option value="1">ST-T Wave Abnormality</option>
+                                    <option value="2">Left Ventricular Hypertrophy</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="thalach" class="form-label">Maximum Heart Rate Achieved</label>
+                                <input type="number" class="form-control" id="thalach" name="thalach" min="50" max="220" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="exang" class="form-label">Exercise-Induced Angina</label>
+                                <select class="form-select" id="exang" name="exang" required>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="oldpeak" class="form-label">ST Depression Induced by Exercise</label>
+                                <input type="number" class="form-control" id="oldpeak" name="oldpeak" step="0.1" min="0" max="10" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="slope" class="form-label">Slope of Peak Exercise ST Segment</label>
+                                <select class="form-select" id="slope" name="slope" required>
+                                    <option value="0">Upsloping</option>
+                                    <option value="1">Flat</option>
+                                    <option value="2">Downsloping</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="ca" class="form-label">Number of Major Vessels</label>
+                                <input type="number" class="form-control" id="ca" name="ca" min="0" max="4" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="thal" class="form-label">Thalassemia</label>
+                                <select class="form-select" id="thal" name="thal" required>
+                                    <option value="1">Normal</option>
+                                    <option value="2">Fixed Defect</option>
+                                    <option value="3">Reversible Defect</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-calculator me-2"></i>Predict
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="col-md-6">
+            {% if prediction_result is not None %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Prediction Results</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert {% if prediction_result == 1 %}alert-danger{% else %}alert-success{% endif %} mb-4">
+                        <h5 class="alert-heading">
+                            {% if prediction_result == 1 %}
+                            Heart Disease Risk Detected
+                            {% else %}
+                            No Heart Disease Detected
+                            {% endif %}
+                        </h5>
+                        <p class="mb-0">Based on the provided health metrics, the system has detected {% if prediction_result == 1 %}a potential risk of heart disease{% else %}no significant risk of heart disease{% endif %}.</p>
+                    </div>
+
+                    <!-- Download PDF Button -->
+                    <form method="post" class="mb-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="age" value="{{ input_data.age }}">
+                        <input type="hidden" name="sex" value="{{ input_data.sex }}">
+                        <input type="hidden" name="cp" value="{{ input_data.cp }}">
+                        <input type="hidden" name="trestbps" value="{{ input_data.trestbps }}">
+                        <input type="hidden" name="chol" value="{{ input_data.chol }}">
+                        <input type="hidden" name="fbs" value="{{ input_data.fbs }}">
+                        <input type="hidden" name="restecg" value="{{ input_data.restecg }}">
+                        <input type="hidden" name="thalach" value="{{ input_data.thalach }}">
+                        <input type="hidden" name="exang" value="{{ input_data.exang }}">
+                        <input type="hidden" name="oldpeak" value="{{ input_data.oldpeak }}">
+                        <input type="hidden" name="slope" value="{{ input_data.slope }}">
+                        <input type="hidden" name="ca" value="{{ input_data.ca }}">
+                        <input type="hidden" name="thal" value="{{ input_data.thal }}">
+                        <input type="hidden" name="download_pdf" value="1">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-download me-2"></i>Download Detailed Report (PDF)
+                        </button>
+                    </form>
+
+                    <div class="row">
+                        <!-- Key Metrics -->
+                        <div class="col-md-6">
+                            <h5>Key Metrics</h5>
+                            <canvas id="metricsChart"></canvas>
+                        </div>
+                        <!-- Age vs Cholesterol -->
+                        <div class="col-md-6">
+                            <h5>Age vs Cholesterol</h5>
+                            <canvas id="ageCholChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <!-- Age vs Max Heart Rate -->
+                        <div class="col-md-6">
+                            <h5>Age vs Max Heart Rate</h5>
+                            <canvas id="ageHeartRateChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-heartbeat fa-4x text-primary mb-3"></i>
+                    <h4>Heart Disease Prediction</h4>
+                    <p class="text-muted">Fill out the form to get a prediction based on your health metrics.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if prediction_result is not None %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Metrics Chart
+    const metricsCtx = document.getElementById('metricsChart').getContext('2d');
+    new Chart(metricsCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Age', 'Resting BP', 'Cholesterol', 'Max HR'],
+            datasets: [{
+                label: 'Your Metrics',
+                data: [
+                    {{ age }},
+                    {{ trestbps }},
+                    {{ chol }},
+                    {{ thalach }}
+                ],
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Key Health Metrics'
+                }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Age vs Cholesterol Chart
+    const ageCholCtx = document.getElementById('ageCholChart').getContext('2d');
+    new Chart(ageCholCtx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Your Data Point',
+                data: [{
+                    x: {{ age }},
+                    y: {{ chol }}
+                }],
+                backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                pointRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Age vs Cholesterol'
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Age'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Cholesterol (mg/dL)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Age vs Max Heart Rate Chart
+    const ageHeartRateCtx = document.getElementById('ageHeartRateChart').getContext('2d');
+    new Chart(ageHeartRateCtx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Your Data Point',
+                data: [{
+                    x: {{ age }},
+                    y: {{ thalach }}
+                }],
+                backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                pointRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Age vs Max Heart Rate'
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Age'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Max Heart Rate'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %} 

@@ -1,0 +1,253 @@
+{% extends 'hospital/base.html' %}
+{% load static %}
+
+{% block title %}Home - Hospital Management System{% endblock %}
+
+{% block content %}
+<style>
+/* General Body and Main Content Styles */
+body {
+    background-color: #f8f9fa; /* Light background color */
+}
+
+.main-content {
+    min-height: calc(100vh - 56px); /* Account for fixed navbar */
+    padding: 0; /* Remove padding from main content wrapper */
+}
+
+/* Hero Section Styles */
+.hero-section {
+    background: linear-gradient(rgba(44, 62, 80, 0.7), rgba(44, 62, 80, 0.7)), url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1953&q=80');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 8rem 0;
+    text-align: center;
+    position: relative;
+    margin-bottom: 4rem;
+    overflow: hidden;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2; /* Ensure content is above overlay */
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.hero-title {
+    font-size: 3.8rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hero-subtitle {
+    font-size: 1.6rem;
+    margin-bottom: 2.5rem;
+    opacity: 0.95;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Sections Below Hero */
+.content-section {
+    padding: 4rem 0;
+    background-color: #ffffff;
+    margin-bottom: 4rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.content-section:last-child {
+    margin-bottom: 0;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 3rem;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #34495e;
+    position: relative;
+    padding-bottom: 0.8rem;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    height: 4px;
+    background-color: #3498db; /* Highlight color */
+    border-radius: 2px;
+}
+
+/* Card Styles */
+.info-card {
+    background-color: #ecf0f1;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+    border: 1px solid #bdc3c7;
+}
+
+.info-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    background-color: #e0e6e8;
+}
+
+.info-card h5 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.info-card p {
+    font-size: 0.95rem;
+    color: #555;
+    line-height: 1.5;
+}
+
+/* Call to Action Button */
+.btn-cta {
+    padding: 1.1rem 2.8rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    background-color: #3498db; /* Primary button color */
+    border: none;
+    color: white;
+}
+
+.btn-cta:hover {
+    background-color: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 992px) {
+    .hero-title {
+        font-size: 3rem;
+    }
+    .hero-subtitle {
+        font-size: 1.4rem;
+    }
+    .section-title {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 6rem 0;
+    }
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    .hero-subtitle {
+        font-size: 1.2rem;
+    }
+    .content-section {
+        padding: 3rem 0;
+        margin-bottom: 3rem;
+    }
+    .section-title {
+        font-size: 1.8rem;
+    }
+    .info-card {
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-section {
+        padding: 4rem 0;
+    }
+    .hero-title {
+        font-size: 2rem;
+    }
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+    .btn-cta {
+        padding: 1rem 2rem;
+        font-size: 1rem;
+    }
+    .section-title {
+        font-size: 1.6rem;
+    }
+}
+
+</style>
+
+<div class="main-content">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Welcome to <span style="color: #3498db;">Heart Disease Awareness</span>
+                </h1>
+                <p class="hero-subtitle">Your Partner in Health and Wellness. Providing Expert Care with Compassion.</p>
+                 {% if not user.is_authenticated %}
+                <a class="btn btn-cta" href="{% url 'hospital:unified_login' %}" role="button">
+                    <i class="fas fa-sign-in-alt me-2"></i>Get Started
+                </a>
+                {% else %}
+                 <a class="btn btn-cta" href="{% url 'hospital:create_appointment' %}" role="button">
+                    <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Departments Section -->
+    <section class="content-section">
+        <div class="container">
+            <h2 class="section-title">Our Departments</h2>
+            <div class="row justify-content-center">
+                {% for department in departments %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="info-card">
+                        <h5>{{ department.name }}</h5>
+                        <p>{{ department.description|truncatechars:150 }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Doctors Section -->
+    <section class="content-section">
+        <div class="container">
+            <h2 class="section-title">Our Featured Doctors</h2>
+            <div class="row justify-content-center">
+                {% for doctor in doctors %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="info-card">
+                        <h5>Dr. {{ doctor.user.get_full_name }}</h5>
+                        <p>
+                            <span class="fw-bold">Specialization:</span> {{ doctor.specialization }}<br>
+                            <span class="text-muted">Department: {{ doctor.department.name }}</span>
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %} 

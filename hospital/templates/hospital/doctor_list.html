@@ -1,0 +1,30 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Our Doctors - Hospital Management System{% endblock %}
+
+{% block content %}
+<h2>Our Doctors</h2>
+
+<div class="row mt-4">
+    {% for doctor in doctors %}
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Dr. {{ doctor.user.get_full_name }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ doctor.specialization }}</h6>
+                <p class="card-text">
+                    <strong>Department:</strong> {{ doctor.department.name }}<br>
+                    <strong>Experience:</strong> {{ doctor.experience }} years<br>
+                    <strong>Contact:</strong> {{ doctor.contact_number }}
+                </p>
+                {% if user.is_authenticated %}
+                <a href="{% url 'hospital:create_appointment' %}" class="btn btn-primary">Book Appointment</a>
+                {% else %}
+                <a href="{% url 'hospital:patient_login' %}" class="btn btn-primary">Login to Book</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %} 

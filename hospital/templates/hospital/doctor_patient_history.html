@@ -1,0 +1,64 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Patient History - {{ patient.user.get_full_name }} | Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">Patient History: {{ patient.user.get_full_name }}</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Date of Birth:</strong> {{ patient.date_of_birth }}<br>
+                    <strong>Gender:</strong> {{ patient.get_gender_display }}<br>
+                    <strong>Blood Group:</strong> {{ patient.blood_group }}<br>
+                    <strong>Contact:</strong> {{ patient.contact_number }}<br>
+                </div>
+                <div class="col-md-6">
+                    <strong>Address:</strong> {{ patient.address }}<br>
+                    <strong>Medical History:</strong> {{ patient.medical_history|default:'N/A' }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Appointments with You</h5>
+        </div>
+        <div class="card-body">
+            {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Symptoms</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                        <tr>
+                            <td>{{ appointment.appointment_date }}</td>
+                            <td>{{ appointment.appointment_time }}</td>
+                            <td>
+                                <span class="badge {% if appointment.status == 'C' %}bg-success{% elif appointment.status == 'P' %}bg-warning{% elif appointment.status == 'D' %}bg-info{% else %}bg-danger{% endif %}">
+                                    {{ appointment.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ appointment.symptoms }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center">No appointments found with this patient.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Heart Disease Chatbot</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h2>Heart Disease Prediction Chatbot</h2>
+    <div id="chat-box" style="border:1px solid #ccc; height:300px; overflow:auto; padding:10px;"></div>
+    <input type="text" id="user-input" placeholder="Type your answer..." />
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        let chatBox = $("#chat-box");
+        let sendMessage = function() {
+            let userInput = $("#user-input").val();
+            chatBox.append("<div><b>You:</b> " + userInput + "</div>");
+            $.get("/chat/", { msg: userInput }, function(data) {
+                chatBox.append("<div><b>Bot:</b> " + data.response + "</div>");
+                $("#user-input").val("");
+                chatBox.scrollTop(chatBox[0].scrollHeight);
+            });
+        };
+
+        $(document).ready(function() {
+            // Initial message
+            $.get("/chat/", { msg: "" }, function(data) {
+                chatBox.append("<div><b>Bot:</b> " + data.response + "</div>");
+            });
+        });
+    </script>
+</body>
+</html>

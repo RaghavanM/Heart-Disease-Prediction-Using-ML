@@ -1,0 +1,46 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}My Appointments - Hospital Management System{% endblock %}
+
+{% block content %}
+<h2>My Appointments</h2>
+
+{% if appointments %}
+<div class="table-responsive mt-4">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Symptoms</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td>Dr. {{ appointment.doctor.user.get_full_name }}</td>
+                <td>{{ appointment.appointment_date }}</td>
+                <td>{{ appointment.appointment_time }}</td>
+                <td>
+                    <span class="badge {% if appointment.status == 'C' %}bg-success{% elif appointment.status == 'P' %}bg-warning{% elif appointment.status == 'D' %}bg-info{% else %}bg-danger{% endif %}">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </td>
+                <td>{{ appointment.symptoms }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info mt-4">
+    You don't have any appointments yet. <a href="{% url 'hospital:create_appointment' %}">Book an appointment</a> now!
+</div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{% url 'hospital:create_appointment' %}" class="btn btn-primary">Book New Appointment</a>
+</div>
+{% endblock %} 
